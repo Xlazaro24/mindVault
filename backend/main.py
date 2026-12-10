@@ -1,8 +1,9 @@
 # backend/main.py
 from contextlib import asynccontextmanager
 from typing import List
-from fastapi import Depends, FastAPI
-from sqlmodel import Session, select
+from fastapi import Depends, FastAPI, status
+from fastapi.responses import JSONResponse
+from sqlmodel import Session, select, text
 
 from database import create_db_and_tables, get_session
 from models import Note, NoteCreate, NoteRead, Task, TaskCreate, TaskRead
@@ -13,6 +14,17 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(lifespan=lifespan)
+
+@app.get("/health")
+def health_check(session: Session = Depends(get_session)):
+    try:
+        session.exec(text("SELECT 1"))
+        return {"status": "ok", "database": "ok"}
+    except Exception:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"status": "error", "database": "unreachable"},
+        )
 
 @app.get("/api/notes", response_model=List[NoteRead])
 def read_notes(session: Session = Depends(get_session)):
