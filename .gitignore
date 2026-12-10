@@ -1,0 +1,17 @@
+# Dependencies i distribucio de frontend
+node_modules/
+frontend/dist/
+
+# Entorn virtual i cache de Python / pytest
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Variables d'entorn i secrets
+.env
+
+# Configuracions d'editor i sistema operatiu
+.vscode/
+.idea/
+.DS_Store

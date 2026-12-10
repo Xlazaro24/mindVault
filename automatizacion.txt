@@ -1,0 +1,78 @@
+DESDE LA CARPETA PRINCIPAL DEL PROYECTO, AL MISMO NIVEL QUE BACKEND Y FRONTEND:
+
+Crea el directorio: .vscode
+
+Entra dentro de .vscode y crea el fichero: settings.json
+
+Pega dentro lo siguiente:
+
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+  "python.terminal.activateEnvironment": false
+}
+
+EJECUTAR DENTRO DE LA CARPETA BACKEND:
+code ~/.bash_profile
+
+PEGAR DENTRO:
+# --- Auto-activar .venv al entrar en backend ---
+
+_find_backend_venv() {
+  local dir="$PWD"
+  local in_backend=0
+
+  while [ "$dir" != "/" ]; do
+    if [ "$in_backend" -eq 0 ] && [ "$(basename "$dir")" = "backend" ]; then
+      in_backend=1
+    fi
+
+    if [ "$in_backend" -eq 1 ] && [ -f "$dir/.venv/Scripts/activate" ]; then
+      printf '%s' "$dir"
+      return 0
+    fi
+
+    dir=$(dirname "$dir")
+  done
+
+  return 1
+}
+
+_auto_backend_venv() {
+  local base venv
+
+  if base=$(_find_backend_venv); then
+    venv="$base/.venv"
+
+    if [ "${_BACKEND_VENV_ACTIVE:-}" != "$venv" ]; then
+      # Si hay otro entorno activo, lo desactivamos antes.
+      if [ -n "${VIRTUAL_ENV:-}" ]; then
+        deactivate >/dev/null 2>&1 || true
+      fi
+
+      # shellcheck disable=SC1091
+      if ! . "$venv/Scripts/activate"; then
+        echo "⚠️ No se pudo sourcear $venv/Scripts/activate" >&2
+      fi
+
+      export _BACKEND_VENV_ACTIVE="$venv"
+      hash -r 2>/dev/null || true
+    fi
+
+  else
+    if [ -n "${_BACKEND_VENV_ACTIVE:-}" ]; then
+      deactivate >/dev/null 2>&1 || true
+      unset _BACKEND_VENV_ACTIVE
+      hash -r 2>/dev/null || true
+    fi
+  fi
+}
+
+if [[ "${PROMPT_COMMAND:-}" != *_auto_backend_venv* ]]; then
+  if [ -n "${PROMPT_COMMAND:-}" ]; then
+    PROMPT_COMMAND="_auto_backend_venv;${PROMPT_COMMAND}"
+  else
+    PROMPT_COMMAND="_auto_backend_venv"
+  fi
+fi
+
+# --- Fin auto-activación de backend ---
