@@ -1,6 +1,7 @@
 // frontend/src/App.tsx
 import Header from './components/Header';
 import NoteList from './components/NoteList';
+import NoteStats from './components/NoteStats';
 import TaskCard from './components/TaskCard';
 import type { Note, Task } from './types';
 
@@ -38,6 +39,7 @@ export default function App() {
       <main>
         <h2>Notes</h2>
         <NoteList notes={initialNotes} />
+        <NoteStats notes={initialNotes} />
 
         <h2>Tasques</h2>
         <TaskCard task={sampleTask} />
